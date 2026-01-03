@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>7 Habits Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fafaf9;
+            --card: #ffffff;
+            --border: #e7e5e4;
+            --text: #1c1917;
+            --text-secondary: #78716c;
+            --text-muted: #a8a29e;
+            --accent: #0d9488;
+            --accent-light: #ccfbf1;
+            --accent-dark: #0f766e;
+            --role1: #8b5cf6;
+            --role2: #3b82f6;
+            --role3: #10b981;
+            --role4: #f59e0b;
+            --role5: #ef4444;
+            --role6: #ec4899;
+            --success: #22c55e;
+            --success-light: #dcfce7;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0c0a09;
+                --card: #1c1917;
+                --border: #292524;
+                --text: #fafaf9;
+                --text-secondary: #a8a29e;
+                --text-muted: #57534e;
+                --accent: #14b8a6;
+                --accent-light: #134e4a;
+                --accent-dark: #5eead4;
+                --success: #4ade80;
+                --success-light: #14532d;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 20px 0 32px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--card);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: var(--border);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Vision/Mission Card */
+        .vision-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .vision-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .vision-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-btn {
+            padding: 8px 14px;
+            font-size: 12px;
+            font-family: inherit;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .edit-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .vision-text {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+        }
+
+        .vision-text.empty {
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        .vision-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 14px;
+            font-size: 15px;
+            font-family: inherit;
+            line-height: 1.7;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            resize: vertical;
+            outline: none;
+        }
+
+        .vision-textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .vision-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .save-btn {
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            padding: 10px 20px;
+            font-size: 13px;
+            font-family: inherit;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        /* Roles Section */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .add-btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+
+        .add-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Role Card */
+        .role-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .role-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .role-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .role-name {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .role-goal-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .role-toggle {
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .role-card.expanded .role-toggle {
+            transform: rotate(180deg);
+        }
+
+        .role-content {
+            display: none;
+            padding: 0 16px 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .role-card.expanded .role-content {
+            display: block;
+        }
+
+        .role-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            padding: 12px 0;
+            line-height: 1.6;
+        }
+
+        /* Goals */
+        .goals-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0 8px;
+        }
+
+        .goals-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .add-goal-btn {
+            font-size: 12px;
+            color: var(--accent);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .goal-item:last-child {
+            border-bottom: none;
+        }
+
+        .goal-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .goal-delete {
+            padding: 4px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.2s;
+        }
+
+        .goal-item:hover .goal-delete {
+            opacity: 1;
+        }
+
+        .goal-delete:hover {
+            color: var(--role5);
+        }
+
+        .role-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 8px;
+        }
+
+        .role-action-btn {
+            padding: 8px 14px;
+            font-size: 12px;
+            font-family: inherit;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .role-action-btn.delete {
+            color: var(--role5);
+            border-color: var(--role5);
+        }
+
+        /* Week Tab */
+        .week-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+        }
+
+        .week-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--bg);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        .week-btn:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .week-info {
+            text-align: center;
+        }
+
+        .week-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .week-dates {
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Week Progress */
+        .week-progress {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .progress-ring-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 16px;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 8;
+        }
+
+        .progress-ring-fill {
+            fill: none;
+            stroke: var(--success);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 314;
+            stroke-dashoffset: 314;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .progress-percent {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .progress-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+        }
+
+        .progress-stat {
+            text-align: center;
+        }
+
+        .progress-stat-value {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .progress-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Weekly Goals */
+        .weekly-role {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .weekly-role-header {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            gap: 10px;
+            background: var(--bg);
+        }
+
+        .weekly-role-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .weekly-role-progress {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .weekly-goals {
+            padding: 8px 16px 16px;
+        }
+
+        .weekly-goal {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .weekly-goal:last-child {
+            border-bottom: none;
+        }
+
+        .goal-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .goal-checkbox:hover {
+            border-color: var(--success);
+        }
+
+        .goal-checkbox.checked {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .goal-checkbox svg {
+            width: 14px;
+            height: 14px;
+            stroke: white;
+            stroke-width: 3;
+            opacity: 0;
+        }
+
+        .goal-checkbox.checked svg {
+            opacity: 1;
+        }
+
+        .weekly-goal-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .weekly-goal.completed .weekly-goal-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .weekly-goal-delete {
+            padding: 4px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            opacity: 0;
+        }
+
+        .weekly-goal:hover .weekly-goal-delete {
+            opacity: 1;
+        }
+
+        .add-weekly-goal {
+            display: flex;
+            gap: 8px;
+            padding-top: 12px;
+        }
+
+        .weekly-goal-input {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            outline: none;
+        }
+
+        .weekly-goal-input:focus {
+            border-color: var(--accent);
+        }
+
+        .weekly-goal-add-btn {
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .no-goals-msg {
+            padding: 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            transform: scale(0.95);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .modal-input-group {
+            margin-bottom: 16px;
+        }
+
+        .modal-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            outline: none;
+        }
+
+        .modal-input:focus {
+            border-color: var(--accent);
+        }
+
+        .modal-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: var(--text);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .modal-btn-cancel {
+            background: var(--bg);
+            color: var(--text-secondary);
+        }
+
+        .modal-btn-confirm {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        /* Colors */
+        .color-1 { background: var(--role1); }
+        .color-2 { background: var(--role2); }
+        .color-3 { background: var(--role3); }
+        .color-4 { background: var(--role4); }
+        .color-5 { background: var(--role5); }
+        .color-6 { background: var(--role6); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>7 Habits Planner</h1>
+            <p class="subtitle">終わりを思い描くことから始める</p>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('vision')">Vision</button>
+            <button class="tab" onclick="switchTab('roles')">Roles</button>
+            <button class="tab" onclick="switchTab('weekly')">週次目標</button>
+        </div>
+
+        <!-- Vision Tab -->
+        <div class="tab-content active" id="tab-vision">
+            <div class="vision-card">
+                <div class="vision-header">
+                    <h2 class="vision-title">🌟 Vision</h2>
+                    <button class="edit-btn" id="visionEditBtn" onclick="toggleVisionEdit()">編集</button>
+                </div>
+                <div id="visionDisplay">
+                    <p class="vision-text" id="visionText">タップして、あなたの人生のビジョンを記述してください...</p>
+                </div>
+                <div id="visionEdit" style="display: none;">
+                    <textarea class="vision-textarea" id="visionInput" placeholder="5年後、10年後、どんな自分でありたいですか？"></textarea>
+                    <div class="vision-actions">
+                        <button class="save-btn" onclick="saveVision()">保存</button>
+                        <button class="cancel-btn" onclick="toggleVisionEdit()">キャンセル</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vision-card">
+                <div class="vision-header">
+                    <h2 class="vision-title">🎯 Mission</h2>
+                    <button class="edit-btn" id="missionEditBtn" onclick="toggleMissionEdit()">編集</button>
+                </div>
+                <div id="missionDisplay">
+                    <p class="vision-text" id="missionText">タップして、あなたのミッションステートメントを記述してください...</p>
+                </div>
+                <div id="missionEdit" style="display: none;">
+                    <textarea class="vision-textarea" id="missionInput" placeholder="あなたの人生の目的は何ですか？何を大切にしていますか？"></textarea>
+                    <div class="vision-actions">
+                        <button class="save-btn" onclick="saveMission()">保存</button>
+                        <button class="cancel-btn" onclick="toggleMissionEdit()">キャンセル</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Roles Tab -->
+        <div class="tab-content" id="tab-roles">
+            <div class="section-header">
+                <h2 class="section-title">人生の役割</h2>
+                <button class="add-btn" onclick="showAddRoleModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    役割を追加
+                </button>
+            </div>
+            <div id="rolesList"></div>
+            <div class="empty-state" id="rolesEmpty">
+                <div class="empty-icon">🎭</div>
+                <p class="empty-text">役割を追加して、人生の各領域での目標を設定しましょう</p>
+                <button class="add-btn" onclick="showAddRoleModal()">役割を追加</button>
+            </div>
+        </div>
+
+        <!-- Weekly Tab -->
+        <div class="tab-content" id="tab-weekly">
+            <div class="week-nav">
+                <button class="week-btn" onclick="changeWeek(-1)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="week-info">
+                    <div class="week-label" id="weekLabel">今週</div>
+                    <div class="week-dates" id="weekDates"></div>
+                </div>
+                <button class="week-btn" onclick="changeWeek(1)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="week-progress">
+                <div class="progress-ring-container">
+                    <svg class="progress-ring" width="120" height="120" viewBox="0 0 120 120">
+                        <circle class="progress-ring-bg" cx="60" cy="60" r="50"/>
+                        <circle class="progress-ring-fill" id="progressRing" cx="60" cy="60" r="50"/>
+                    </svg>
+                    <div class="progress-text">
+                        <div class="progress-percent" id="progressPercent">0%</div>
+                        <div class="progress-label">達成率</div>
+                    </div>
+                </div>
+                <div class="progress-stats">
+                    <div class="progress-stat">
+                        <div class="progress-stat-value" id="completedCount">0</div>
+                        <div class="progress-stat-label">完了</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-stat-value" id="totalCount">0</div>
+                        <div class="progress-stat-label">目標数</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="weeklyGoalsList"></div>
+        </div>
+    </div>
+
+    <!-- Add Role Modal -->
+    <div class="modal-overlay" id="roleModal">
+        <div class="modal">
+            <h3 class="modal-title">役割を追加</h3>
+            <div class="modal-input-group">
+                <label class="modal-label">役割名</label>
+                <input type="text" class="modal-input" id="roleNameInput" placeholder="例: 父親、エンジニア、友人">
+            </div>
+            <div class="modal-input-group">
+                <label class="modal-label">説明（任意）</label>
+                <textarea class="modal-input modal-textarea" id="roleDescInput" placeholder="この役割で大切にしたいこと"></textarea>
+            </div>
+            <div class="modal-input-group">
+                <label class="modal-label">カラー</label>
+                <div class="color-picker" id="colorPicker">
+                    <div class="color-option color-1 selected" data-color="1" onclick="selectColor(this)"></div>
+                    <div class="color-option color-2" data-color="2" onclick="selectColor(this)"></div>
+                    <div class="color-option color-3" data-color="3" onclick="selectColor(this)"></div>
+                    <div class="color-option color-4" data-color="4" onclick="selectColor(this)"></div>
+                    <div class="color-option color-5" data-color="5" onclick="selectColor(this)"></div>
+                    <div class="color-option color-6" data-color="6" onclick="selectColor(this)"></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="hideRoleModal()">キャンセル</button>
+                <button class="modal-btn modal-btn-confirm" onclick="saveRole()">追加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Goal Modal -->
+    <div class="modal-overlay" id="goalModal">
+        <div class="modal">
+            <h3 class="modal-title">目標を追加</h3>
+            <div class="modal-input-group">
+                <label class="modal-label">目標</label>
+                <input type="text" class="modal-input" id="goalInput" placeholder="この役割での長期目標">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="hideGoalModal()">キャンセル</button>
+                <button class="modal-btn modal-btn-confirm" onclick="saveGoal()">追加</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'seven_habits_data';
+        const COLORS = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#ec4899'];
+
+        let data = loadData();
+        let currentWeekStart = getWeekStart(new Date());
+        let selectedColor = '1';
+        let currentRoleId = null;
+        let editingRoleId = null;
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                return JSON.parse(saved);
+            }
+            return {
+                vision: '',
+                mission: '',
+                roles: [],
+                weeklyGoals: {}
+            };
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function getWeekStart(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            d.setDate(diff);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        function getWeekKey(date) {
+            return getWeekStart(date).toISOString().split('T')[0];
+        }
+
+        function formatDate(date) {
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            if (tabName === 'weekly') {
+                renderWeeklyGoals();
+            }
+        }
+
+        // Vision & Mission
+        function toggleVisionEdit() {
+            const display = document.getElementById('visionDisplay');
+            const edit = document.getElementById('visionEdit');
+            const btn = document.getElementById('visionEditBtn');
+            
+            if (edit.style.display === 'none') {
+                document.getElementById('visionInput').value = data.vision;
+                display.style.display = 'none';
+                edit.style.display = 'block';
+                btn.style.display = 'none';
+            } else {
+                display.style.display = 'block';
+                edit.style.display = 'none';
+                btn.style.display = 'block';
+            }
+        }
+
+        function saveVision() {
+            data.vision = document.getElementById('visionInput').value.trim();
+            saveData();
+            updateVisionDisplay();
+            toggleVisionEdit();
+        }
+
+        function updateVisionDisplay() {
+            const el = document.getElementById('visionText');
+            if (data.vision) {
+                el.textContent = data.vision;
+                el.classList.remove('empty');
+            } else {
+                el.textContent = 'タップして、あなたの人生のビジョンを記述してください...';
+                el.classList.add('empty');
+            }
+        }
+
+        function toggleMissionEdit() {
+            const display = document.getElementById('missionDisplay');
+            const edit = document.getElementById('missionEdit');
+            const btn = document.getElementById('missionEditBtn');
+            
+            if (edit.style.display === 'none') {
+                document.getElementById('missionInput').value = data.mission;
+                display.style.display = 'none';
+                edit.style.display = 'block';
+                btn.style.display = 'none';
+            } else {
+                display.style.display = 'block';
+                edit.style.display = 'none';
+                btn.style.display = 'block';
+            }
+        }
+
+        function saveMission() {
+            data.mission = document.getElementById('missionInput').value.trim();
+            saveData();
+            updateMissionDisplay();
+            toggleMissionEdit();
+        }
+
+        function updateMissionDisplay() {
+            const el = document.getElementById('missionText');
+            if (data.mission) {
+                el.textContent = data.mission;
+                el.classList.remove('empty');
+            } else {
+                el.textContent = 'タップして、あなたのミッションステートメントを記述してください...';
+                el.classList.add('empty');
+            }
+        }
+
+        // Roles
+        function showAddRoleModal() {
+            editingRoleId = null;
+            document.getElementById('roleNameInput').value = '';
+            document.getElementById('roleDescInput').value = '';
+            selectColor(document.querySelector('.color-option'));
+            document.getElementById('roleModal').classList.add('show');
+        }
+
+        function hideRoleModal() {
+            document.getElementById('roleModal').classList.remove('show');
+        }
+
+        function selectColor(el) {
+            document.querySelectorAll('.color-option').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedColor = el.dataset.color;
+        }
+
+        function saveRole() {
+            const name = document.getElementById('roleNameInput').value.trim();
+            if (!name) return;
+
+            const role = {
+                id: editingRoleId || generateId(),
+                name: name,
+                description: document.getElementById('roleDescInput').value.trim(),
+                color: selectedColor,
+                goals: editingRoleId ? (data.roles.find(r => r.id === editingRoleId)?.goals || []) : []
+            };
+
+            if (editingRoleId) {
+                const index = data.roles.findIndex(r => r.id === editingRoleId);
+                if (index !== -1) data.roles[index] = role;
+            } else {
+                data.roles.push(role);
+            }
+
+            saveData();
+            renderRoles();
+            hideRoleModal();
+        }
+
+        function editRole(roleId) {
+            const role = data.roles.find(r => r.id === roleId);
+            if (!role) return;
+
+            editingRoleId = roleId;
+            document.getElementById('roleNameInput').value = role.name;
+            document.getElementById('roleDescInput').value = role.description;
+            
+            document.querySelectorAll('.color-option').forEach(c => {
+                c.classList.toggle('selected', c.dataset.color === role.color);
+            });
+            selectedColor = role.color;
+
+            document.getElementById('roleModal').classList.add('show');
+        }
+
+        function deleteRole(roleId) {
+            if (!confirm('この役割を削除しますか？')) return;
+            data.roles = data.roles.filter(r => r.id !== roleId);
+            saveData();
+            renderRoles();
+        }
+
+        function toggleRole(roleId) {
+            const card = document.querySelector(`[data-role-id="${roleId}"]`);
+            card.classList.toggle('expanded');
+        }
+
+        function renderRoles() {
+            const container = document.getElementById('rolesList');
+            const empty = document.getElementById('rolesEmpty');
+
+            if (data.roles.length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+            container.innerHTML = data.roles.map(role => {
+                const goalsHtml = role.goals.length > 0 
+                    ? role.goals.map(g => `
+                        <div class="goal-item">
+                            <span class="goal-text">${escapeHtml(g.text)}</span>
+                            <button class="goal-delete" onclick="event.stopPropagation(); deleteGoal('${role.id}', '${g.id}')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    `).join('')
+                    : '<p style="color: var(--text-muted); font-size: 13px; padding: 8px 0;">目標を追加してください</p>';
+
+                return `
+                    <div class="role-card" data-role-id="${role.id}">
+                        <div class="role-header" onclick="toggleRole('${role.id}')">
+                            <div class="role-color color-${role.color}"></div>
+                            <span class="role-name">${escapeHtml(role.name)}</span>
+                            <span class="role-goal-count">${role.goals.length}個の目標</span>
+                            <svg class="role-toggle" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="role-content">
+                            ${role.description ? `<p class="role-description">${escapeHtml(role.description)}</p>` : ''}
+                            <div class="goals-header">
+                                <span class="goals-label">長期目標</span>
+                                <button class="add-goal-btn" onclick="showGoalModal('${role.id}')">+ 追加</button>
+                            </div>
+                            ${goalsHtml}
+                            <div class="role-actions">
+                                <button class="role-action-btn" onclick="editRole('${role.id}')">編集</button>
+                                <button class="role-action-btn delete" onclick="deleteRole('${role.id}')">削除</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Goals
+        function showGoalModal(roleId) {
+            currentRoleId = roleId;
+            document.getElementById('goalInput').value = '';
+            document.getElementById('goalModal').classList.add('show');
+        }
+
+        function hideGoalModal() {
+            document.getElementById('goalModal').classList.remove('show');
+        }
+
+        function saveGoal() {
+            const text = document.getElementById('goalInput').value.trim();
+            if (!text || !currentRoleId) return;
+
+            const role = data.roles.find(r => r.id === currentRoleId);
+            if (role) {
+                role.goals.push({
+                    id: generateId(),
+                    text: text
+                });
+                saveData();
+                renderRoles();
+            }
+            hideGoalModal();
+        }
+
+        function deleteGoal(roleId, goalId) {
+            const role = data.roles.find(r => r.id === roleId);
+            if (role) {
+                role.goals = role.goals.filter(g => g.id !== goalId);
+                saveData();
+                renderRoles();
+            }
+        }
+
+        // Weekly Goals
+        function changeWeek(delta) {
+            currentWeekStart.setDate(currentWeekStart.getDate() + delta * 7);
+            renderWeeklyGoals();
+        }
+
+        function getWeeklyGoals() {
+            const key = getWeekKey(currentWeekStart);
+            if (!data.weeklyGoals[key]) {
+                data.weeklyGoals[key] = {};
+            }
+            return data.weeklyGoals[key];
+        }
+
+        function addWeeklyGoal(roleId) {
+            const input = document.getElementById(`weekly-input-${roleId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const weeklyGoals = getWeeklyGoals();
+            if (!weeklyGoals[roleId]) {
+                weeklyGoals[roleId] = [];
+            }
+
+            weeklyGoals[roleId].push({
+                id: generateId(),
+                text: text,
+                completed: false
+            });
+
+            saveData();
+            input.value = '';
+            renderWeeklyGoals();
+        }
+
+        function toggleWeeklyGoal(roleId, goalId) {
+            const weeklyGoals = getWeeklyGoals();
+            if (weeklyGoals[roleId]) {
+                const goal = weeklyGoals[roleId].find(g => g.id === goalId);
+                if (goal) {
+                    goal.completed = !goal.completed;
+                    saveData();
+                    renderWeeklyGoals();
+                }
+            }
+        }
+
+        function deleteWeeklyGoal(roleId, goalId) {
+            const weeklyGoals = getWeeklyGoals();
+            if (weeklyGoals[roleId]) {
+                weeklyGoals[roleId] = weeklyGoals[roleId].filter(g => g.id !== goalId);
+                saveData();
+                renderWeeklyGoals();
+            }
+        }
+
+        function renderWeeklyGoals() {
+            // Update week navigation
+            const weekEnd = new Date(currentWeekStart);
+            weekEnd.setDate(weekEnd.getDate() + 6);
+
+            const today = new Date();
+            const thisWeekStart = getWeekStart(today);
+            
+            let label = '';
+            const weeksDiff = Math.round((currentWeekStart - thisWeekStart) / (7 * 24 * 60 * 60 * 1000));
+            if (weeksDiff === 0) label = '今週';
+            else if (weeksDiff === -1) label = '先週';
+            else if (weeksDiff === 1) label = '来週';
+            else if (weeksDiff < 0) label = `${Math.abs(weeksDiff)}週間前`;
+            else label = `${weeksDiff}週間後`;
+
+            document.getElementById('weekLabel').textContent = label;
+            document.getElementById('weekDates').textContent = `${formatDate(currentWeekStart)} - ${formatDate(weekEnd)}`;
+
+            // Calculate progress
+            const weeklyGoals = getWeeklyGoals();
+            let totalGoals = 0;
+            let completedGoals = 0;
+
+            for (const roleId in weeklyGoals) {
+                for (const goal of weeklyGoals[roleId]) {
+                    totalGoals++;
+                    if (goal.completed) completedGoals++;
+                }
+            }
+
+            const percent = totalGoals > 0 ? Math.round((completedGoals / totalGoals) * 100) : 0;
+            
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+            document.getElementById('completedCount').textContent = completedGoals;
+            document.getElementById('totalCount').textContent = totalGoals;
+
+            // Update progress ring
+            const ring = document.getElementById('progressRing');
+            const circumference = 2 * Math.PI * 50; // 314
+            const offset = circumference - (percent / 100) * circumference;
+            ring.style.strokeDashoffset = offset;
+
+            // Render role goals
+            const container = document.getElementById('weeklyGoalsList');
+            
+            if (data.roles.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p class="empty-text">まず「Roles」タブで役割を追加してください</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = data.roles.map(role => {
+                const roleGoals = weeklyGoals[role.id] || [];
+                const roleCompleted = roleGoals.filter(g => g.completed).length;
+
+                const goalsHtml = roleGoals.length > 0
+                    ? roleGoals.map(g => `
+                        <div class="weekly-goal ${g.completed ? 'completed' : ''}">
+                            <div class="goal-checkbox ${g.completed ? 'checked' : ''}" onclick="toggleWeeklyGoal('${role.id}', '${g.id}')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </div>
+                            <span class="weekly-goal-text">${escapeHtml(g.text)}</span>
+                            <button class="weekly-goal-delete" onclick="deleteWeeklyGoal('${role.id}', '${g.id}')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    `).join('')
+                    : '<p class="no-goals-msg">今週の目標を追加してください</p>';
+
+                return `
+                    <div class="weekly-role">
+                        <div class="weekly-role-header">
+                            <div class="role-color color-${role.color}"></div>
+                            <span class="weekly-role-name">${escapeHtml(role.name)}</span>
+                            <span class="weekly-role-progress">${roleCompleted}/${roleGoals.length}</span>
+                        </div>
+                        <div class="weekly-goals">
+                            ${goalsHtml}
+                            <div class="add-weekly-goal">
+                                <input type="text" class="weekly-goal-input" id="weekly-input-${role.id}" placeholder="今週の目標を追加..." onkeypress="if(event.key==='Enter')addWeeklyGoal('${role.id}')">
+                                <button class="weekly-goal-add-btn" onclick="addWeeklyGoal('${role.id}')">追加</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Close modals on backdrop click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal-overlay')) {
+                    modal.classList.remove('show');
+                }
+            });
+        });
+
+        // Init
+        updateVisionDisplay();
+        updateMissionDisplay();
+        renderRoles();
+        renderWeeklyGoals();
+    </script>
+</body>
+</html>
